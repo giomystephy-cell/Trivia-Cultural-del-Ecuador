@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Cultural del Ecuador</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            color: #333;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .question-card.hidden {
+            display: none;
+        }
+
+        .question-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .question-title {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .question-number {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 3px solid transparent;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            transform: translateX(10px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #e7eaff;
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: #d4edda;
+            animation: pulse 0.5s;
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+            animation: shake 0.5s;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .results {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            color: #333;
+            animation: zoomIn 0.5s ease-out;
+        }
+
+        .results.hidden {
+            display: none;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 30px auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .score-text {
+            font-size: 3em;
+            color: white;
+            font-weight: bold;
+        }
+
+        .result-message {
+            font-size: 1.5em;
+            margin: 20px 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes zoomIn {
+            from { 
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Trivia Cultural del Ecuador 🇪🇨</h1>
+            <p>Descubre la riqueza cultural de nuestro país</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div class="results hidden" id="results">
+            <h2>🎉 ¡Trivia Completada! 🎉</h2>
+            <div class="score-circle">
+                <div class="score-text" id="scoreText"></div>
+            </div>
+            <div class="result-message" id="resultMessage"></div>
+            <p id="detailedResults"></p>
+            <button class="btn" onclick="location.reload()">Reintentar Trivia</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                section: "Trayectoria Cultural del Ecuador",
+                image: "https://i.imgur.com/CL5UAOU.jpeg",
+                question: "¿Cuál es uno de los elementos culturales que se identifica en la trayectoria cultural del Ecuador?",
+                options: ["Arquitectura moderna", "Danza tradicional", "Comercio internacional"],
+                correct: 1
+            },
+            {
+                section: "Trayectoria Cultural del Ecuador",
+                image: "https://i.imgur.com/CL5UAOU.jpeg",
+                question: "¿Qué caracteriza a los elementos culturales?",
+                options: ["Todos son de origen colonial", "Son exclusivamente afroecuatorianos", "Provienen de distintas épocas y mezclas culturales"],
+                correct: 2
+            },
+            {
+                section: "Trayectoria Cultural del Ecuador",
+                image: "https://i.imgur.com/CL5UAOU.jpeg",
+                question: "¿Qué muestra la permanencia de la gastronomía, danza e instrumentos en Ecuador?",
+                options: ["Cambios económicos del país", "Identidad y memoria cultural", "Predominio de influencias europeas"],
+                correct: 1
+            },
+            {
+                section: "La Diablada de Píllaro",
+                image: "https://i.imgur.com/jeHmjLZ.jpeg",
+                question: "La Diablada de Píllaro es reconocida por:",
+                options: ["Uso de trajes minimalistas", "Máscaras coloridas y danza festiva", "Interpretación de música clásica"],
+                correct: 1
+            },
+            {
+                section: "La Diablada de Píllaro",
+                image: "https://i.imgur.com/jeHmjLZ.jpeg",
+                question: "¿Qué riesgo enfrenta la Diablada de Píllaro?",
+                options: ["Escaso material para elaborar máscaras", "Falta de rituales religiosos", "Pérdida de autenticidad por comercialización"],
+                correct: 2
+            },
+            {
+                section: "Gastronomía y Música Tradicional",
+                image: "https://i.imgur.com/LEjDmFE.jpeg",
+                question: "La fanesca representa en la cultura ecuatoriana:",
+                options: ["Un plato festivo de unidad familiar", "Una comida típica amazónica", "Un plato exclusivo de restaurantes"],
+                correct: 0
+            },
+            {
+                section: "Gastronomía y Música Tradicional",
+                image: "https://i.imgur.com/X75VMpb.jpeg",
+                question: "¿Qué caracteriza al rondador andino?",
+                options: ["Es un instrumento de percusión", "Es una flauta hecha de cañas", "Es un instrumento de cuerda"],
+                correct: 1
+            },
+            {
+                section: "Gastronomía y Música Tradicional",
+                image: "https://i.imgur.com/X75VMpb.jpeg",
+                question: "La música tradicional ecuatoriana ha evolucionado por:",
+                options: ["Fusión de instrumentos indígenas y europeos", "Eliminación de ritmos folclóricos", "Uso exclusivo de instrumentos modernos"],
+                correct: 0
+            },
+            {
+                section: "Carnaval de Guaranda",
+                image: "https://i.imgur.com/mebPRja.jpeg",
+                question: "¿Cuál es un elemento característico del Carnaval de Guaranda?",
+                options: ["Juegos con agua y espuma", "Procesiones solemnes", "Ceremonias silenciosas"],
+                correct: 0
+            },
+            {
+                section: "Carnaval de Guaranda",
+                image: "https://i.imgur.com/mebPRja.jpeg",
+                question: "El origen del Carnaval de Guaranda mezcla:",
+                options: ["Ritos africanos con música amazónica", "Festividades indígenas y celebraciones coloniales", "Fiestas europeas contemporáneas"],
+                correct: 1
+            },
+            {
+                section: "Rodeo Montubio y Expresiones Costeras",
+                image: "https://i.imgur.com/uZP8v1t.jpeg",
+                question: "¿Qué representa el rodeo montubio para la comunidad?",
+                options: ["Un deporte moderno sin relevancia cultural", "Una expresión de identidad y memoria montubia", "Un evento exclusivamente turístico"],
+                correct: 1
+            },
+            {
+                section: "Rodeo Montubio y Expresiones Costeras",
+                image: "https://i.imgur.com/uZP8v1t.jpeg",
+                question: "Una tensión actual del rodeo montubio es:",
+                options: ["Aumento de participación juvenil", "Reemplazo del caballo por vehículos", "Migración de jóvenes y normas sobre protección animal"],
+                correct: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answers = [];
+
+        function updateProgress() {
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function renderQuestion() {
+            const container = document.getElementById('quizContainer');
+            const q = questions[currentQuestion];
+            
+            container.innerHTML = `
+                <div class="question-card">
+                    <span class="question-number">Pregunta ${currentQuestion + 1} de ${questions.length}</span>
+                    <h3 style="color: #764ba2; margin: 10px 0;">${q.section}</h3>
+                    <img src="${q.image}" alt="${q.section}" class="question-image" onerror="this.style.display='none'">
+                    <div class="question-title">${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((opt, idx) => `
+                            <div class="option" onclick="selectOption(${idx})">
+                                <strong>${String.fromCharCode(97 + idx)})</strong> ${opt}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>
+                        ${currentQuestion < questions.length - 1 ? 'Siguiente Pregunta' : 'Ver Resultados'}
+                    </button>
+                </div>
+            `;
+            updateProgress();
+        }
+
+        function selectOption(idx) {
+            if (answers[currentQuestion] !== undefined) return;
+            
+            const options = document.querySelectorAll('.option');
+            const q = questions[currentQuestion];
+            
+            answers[currentQuestion] = idx;
+            
+            options.forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if (i === q.correct) {
+                    opt.classList.add('correct');
+                } else if (i === idx) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            if (idx === q.correct) {
+                score++;
+            }
+            
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.querySelector('.progress-bar').style.display = 'none';
+            const results = document.getElementById('results');
+            results.classList.remove('hidden');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('scoreText').textContent = `${score}/${questions.length}`;
+            
+            let message = '';
+            if (percentage === 100) {
+                message = '¡Perfecto! Eres un experto en cultura ecuatoriana 🏆';
+            } else if (percentage >= 80) {
+                message = '¡Excelente! Conoces muy bien nuestra cultura 🌟';
+            } else if (percentage >= 60) {
+                message = '¡Bien hecho! Tienes buenos conocimientos 👏';
+            } else {
+                message = '¡Sigue aprendiendo sobre nuestra hermosa cultura! 📚';
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('detailedResults').innerHTML = `
+                Has respondido correctamente <strong>${score}</strong> de <strong>${questions.length}</strong> preguntas.<br>
+                Tu puntuación es del <strong>${percentage}%</strong>
+            `;
+        }
+
+        renderQuestion();
+    </script>
+</body>
+</html>
